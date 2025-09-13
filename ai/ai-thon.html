@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Finance Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --warning: #ffb800;
+            --danger: #f72585;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fb;
+            color: #333;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 60px;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 4px 0;
+            border-radius: 5px;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            padding-top: 80px;
+        }
+        
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stats-card i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .stats-card h3 {
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .progress {
+            height: 10px;
+            margin: 10px 0;
+        }
+        
+        .alert-card {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .category-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .goal-progress {
+            background-color: #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        .recent-transactions {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .transaction-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+        
+        .transaction-amount {
+            font-weight: 600;
+        }
+        
+        .expense {
+            color: var(--danger);
+        }
+        
+        .income {
+            color: #28a745;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <div class="sidebar col-md-2 col-lg-2 d-md-block">
+        <div class="position-sticky">
+            <div class="text-center mb-4">
+                <h4><i class="fas fa-graduation-cap"></i> StudentFin</h4>
+            </div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">
+                        <i class="fas fa-wallet"></i> Expenses
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">
+                        <i class="fas fa-chart-line"></i> Analytics
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">
+                        <i class="fas fa-bullseye"></i> Goals
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">
+                        <i class="fas fa-bell"></i> Alerts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navigation Bar -->
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid">
+                <button class="navbar-toggler" type="button">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="d-flex align-items-center">
+                    <div class="dropdown ms-3">
+                        <button class="btn btn-primary position-relative">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                    </div>
+                    <div class="dropdown ms-3">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> Sarah Johnson
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div class="row">
+            <!-- Financial Overview Cards -->
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <i class="fas fa-wallet"></i>
+                    <p>Available Balance</p>
+                    <h3>$1,245.00</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <p>Monthly Income</p>
+                    <h3>$1,800.00</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <i class="fas fa-credit-card"></i>
+                    <p>Monthly Expenses</p>
+                    <h3>$875.50</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <i class="fas fa-piggy-bank"></i>
+                    <p>Monthly Savings</p>
+                    <h3>$524.50</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Expense Chart -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Expense Analysis</span>
+                        <select class="form-select form-select-sm" style="width: auto;">
+                            <option>Monthly</option>
+                            <option>Weekly</option>
+                            <option>Yearly</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="expenseChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Budget Progress</div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Food & Dining</span>
+                                        <span>$275/$300</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-warning" role="progressbar" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Transportation</span>
+                                        <span>$80/$100</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: 80%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Entertainment</span>
+                                        <span>$45/$50</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: 90%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Utilities</span>
+                                        <span>$120/$150</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-primary" role="progressbar" style="width: 80%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Spending Alerts</div>
+                            <div class="card-body">
+                                <div class="alert alert-warning">
+                                    <div class="d-flex">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        <div>
+                                            <h6>High Spending on Food</h6>
+                                            <p class="mb-0">You've spent 85% of your food budget</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="alert alert-info">
+                                    <div class="d-flex">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <div>
+                                            <h6>Subscription Renewal</h6>
+                                            <p class="mb-0">Your Spotify subscription will renew in 3 days</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="alert alert-success">
+                                    <div class="d-flex">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        <div>
+                                            <h6>Savings Goal Ahead</h6>
+                                            <p class="mb-0">You're on track to meet your savings goal</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Recent Transactions</span>
+                        <button class="btn btn-sm btn-primary">Add Expense</button>
+                    </div>
+                    <div class="card-body recent-transactions">
+                        <div class="transaction-item">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">University Books</h6>
+                                    <small class="text-muted">Sep 12, 2023</small>
+                                </div>
+                                <div class="transaction-amount expense">-$85.00</div>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary category-badge">Education</span>
+                            </div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">Coffee Shop</h6>
+                                    <small class="text-muted">Sep 10, 2023</small>
+                                </div>
+                                <div class="transaction-amount expense">-$4.50</div>
+                            </div>
+                            <div>
+                                <span class="badge bg-warning category-badge">Food & Dining</span>
+                            </div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">Part-time Job</h6>
+                                    <small class="text-muted">Sep 5, 2023</small>
+                                </div>
+                                <div class="transaction-amount income">+$450.00</div>
+                            </div>
+                            <div>
+                                <span class="badge bg-success category-badge">Income</span>
+                            </div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">Public Transport</h6>
+                                    <small class="text-muted">Sep 3, 2023</small>
+                                </div>
+                                <div class="transaction-amount expense">-$25.00</div>
+                            </div>
+                            <div>
+                                <span class="badge bg-info category-badge">Transportation</span>
+                            </div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">Movie Tickets</h6>
+                                    <small class="text-muted">Sep 1, 2023</small>
+                                </div>
+                                <div class="transaction-amount expense">-$32.00</div>
+                            </div>
+                            <div>
+                                <span class="badge bg-danger category-badge">Entertainment</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Savings Goals</div>
+                    <div class="card-body">
+                        <div class="goal-progress">
+                            <div class="d-flex justify-content-between">
+                                <h6>New Laptop</h6>
+                                <span>$650/$1200</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 54%"></div>
+                            </div>
+                            <small>54% complete</small>
+                        </div>
+                        <div class="goal-progress">
+                            <div class="d-flex justify-content-between">
+                                <h6>Spring Break Trip</h6>
+                                <span>$220/$800</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 28%"></div>
+                            </div>
+                            <small>28% complete</small>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm mt-2">Create New Goal</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Predictive Analysis</div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <strong>Insight:</strong> Based on your spending patterns, you could save an additional $120 this month by reducing dining out.
+                        </div>
+                        <div class="alert alert-success">
+                            <i class="fas fa-chart-line me-2"></i>
+                            <strong>Projection:</strong> At this rate, you'll reach your laptop goal in 3 months.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Expense Chart
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            const expenseChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+                    datasets: [{
+                        label: 'Income',
+                        data: [1200, 1400, 1300, 1500, 1400, 1600, 1700, 1800, 1800],
+                        backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Expenses',
+                        data: [850, 920, 1000, 950, 1100, 1050, 1150, 1200, 875],
+                        backgroundColor: 'rgba(247, 37, 133, 0.7)',
+                        borderColor: 'rgba(247, 37, 133, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Budget progress bars
+            const progressBars = document.querySelectorAll('.progress-bar');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 500);
+            });
+        });
+
+        // Simulate NLP categorization (in a real app, this would be an API call)
+        function categorizeExpense(description) {
+            const categories = {
+                'food': ['restaurant', 'cafe', 'coffee', 'groceries', 'food', 'dining'],
+                'transport': ['bus', 'train', 'metro', 'taxi', 'uber', 'lyft', 'gas', 'transport'],
+                'entertainment': ['movie', 'concert', 'game', 'netflix', 'spotify', 'hobby'],
+                'education': ['book', 'tuition', 'course', 'software', 'university', 'school'],
+                'utilities': ['electric', 'water', 'internet', 'phone', 'rent', 'bill']
+            };
+            
+            description = description.toLowerCase();
+            for (const [category, keywords] of Object.entries(categories)) {
+                if (keywords.some(keyword => description.includes(keyword))) {
+                    return category;
+                }
+            }
+            return 'other';
+        }
+    </script>
+</body>
+</html>
